@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Component Ledger — Electronics Inventory</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand-mark">
+      <div class="chip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#E9C79A" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+      </div>
+      <div>
+        <h1>Component Ledger</h1>
+        <div class="tagline">Electronics Inventory</div>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat">
+        <div class="num" id="stat-total">0</div>
+        <div class="lbl">Items</div>
+      </div>
+      <div class="stat warn">
+        <div class="num" id="stat-expiring">0</div>
+        <div class="lbl">Expiring</div>
+      </div>
+      <div class="stat crit">
+        <div class="num" id="stat-expired">0</div>
+        <div class="lbl">Expired</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="list" id="tab-btn-list">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    Inventory
+  </button>
+  <button class="tab-btn" data-tab="add" id="tab-btn-add">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    Add Product
+  </button>
+</nav>
+
+<main>
+  <!-- LIST VIEW -->
+  <section class="view active" id="view-list">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="search-input" placeholder="Search by name, ID, or country of origin…" />
+      </div>
+    </div>
+    <div class="list" id="product-list"></div>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#8FA79B" stroke-width="1.8" width="24" height="24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+      </div>
+      <h3 id="empty-title">No products yet</h3>
+      <p id="empty-sub">Add your first electronic product to start the ledger.</p>
+    </div>
+  </section>
+
+  <!-- ADD VIEW -->
+  <section class="view" id="view-add">
+    <div class="form-card">
+      <h2>Add new product</h2>
+      <p class="sub">Fill in the details below to add a component to the inventory.</p>
+      <form id="add-form" novalidate>
+        <div class="field" id="add-field-name">
+          <label>Product name <span class="req">*</span></label>
+          <input type="text" id="add-product_name" placeholder="e.g. Arduino Uno R3" />
+          <div class="field-error">Product name is required.</div>
+        </div>
+        <div class="field" id="add-field-id">
+          <label>Product ID <span class="req">*</span> (must be unique)</label>
+          <input type="text" id="add-product_id" placeholder="e.g. ARD-UNO-R3-001" />
+          <div class="field-error">Product ID is required and must be unique.</div>
+        </div>
+        <div class="field" id="add-field-qty">
+          <label>Quantity <span class="req">*</span></label>
+          <input type="number" id="add-quantity" min="0" step="1" placeholder="e.g. 120" />
+          <div class="field-error">Enter a valid quantity (0 or more).</div>
+        </div>
+        <div class="field" id="add-field-expiry">
+          <label>Expiry date <span class="req">*</span></label>
+          <input type="date" id="add-expiry_date" />
+          <div class="field-error">Expiry date is required.</div>
+        </div>
+        <div class="field" id="add-field-country">
+          <label>Country of origin <span class="req">*</span></label>
+          <input type="text" id="add-country_of_origin" list="country-list" placeholder="e.g. Japan" />
+          <div class="field-error">Country of origin is required.</div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-copper">Add product</button>
+          <button type="button" class="btn btn-ghost" id="add-clear-btn">Clear form</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<datalist id="country-list">
+  <option value="China"></option><option value="Taiwan"></option><option value="Japan"></option>
+  <option value="South Korea"></option><option value="United States"></option><option value="Germany"></option>
+  <option value="Vietnam"></option><option value="Malaysia"></option><option value="India"></option>
+  <option value="Mexico"></option>
+</datalist>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#B87333" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        Edit product
+      </h3>
+      <p>Update the details, then save or discard your changes.</p>
+    </div>
+    <div class="modal-body">
+      <form id="edit-form" novalidate>
+        <input type="hidden" id="edit-internal-id" />
+        <div class="field" id="edit-field-name">
+          <label>Product name <span class="req">*</span></label>
+          <input type="text" id="edit-product_name" />
+          <div class="field-error">Product name is required.</div>
+        </div>
+        <div class="field" id="edit-field-id">
+          <label>Product ID <span class="req">*</span> (must be unique)</label>
+          <input type="text" id="edit-product_id" />
+          <div class="field-error">Product ID is required and must be unique.</div>
+        </div>
+        <div class="field" id="edit-field-qty">
+          <label>Quantity <span class="req">*</span></label>
+          <input type="number" id="edit-quantity" min="0" step="1" />
+          <div class="field-error">Enter a valid quantity (0 or more).</div>
+        </div>
+        <div class="field" id="edit-field-expiry">
+          <label>Expiry date <span class="req">*</span></label>
+          <input type="date" id="edit-expiry_date" />
+          <div class="field-error">Expiry date is required.</div>
+        </div>
+        <div class="field" id="edit-field-country">
+          <label>Country of origin <span class="req">*</span></label>
+          <input type="text" id="edit-country_of_origin" list="country-list" />
+          <div class="field-error">Country of origin is required.</div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="edit-discard-btn">Discard changes</button>
+      <button type="button" class="btn btn-primary" id="edit-save-btn">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="delete-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#C0392B" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+        Delete product?
+      </h3>
+      <p>This action cannot be undone.</p>
+    </div>
+    <div class="modal-body">
+      <div class="delete-target">
+        <span class="n" id="delete-name"></span>
+        <span class="i" id="delete-id"></span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="delete-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="delete-confirm-btn">Delete product</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
